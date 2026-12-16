@@ -14,8 +14,8 @@ long_description = '\n\n'.join([
 
 setup(
     name='senaite.clientdivisions',
-    version='1.0a1',
-    description="SENAITE CLIENT DIVISIONS adds Client Divsions on top of SENAITE CORE",
+    version='1.0.0',
+    description="SENAITE CLIENT DIVISIONS adds Client Divisions on top of SENAITE CORE",
     long_description=long_description,
     # Get more from https://pypi.org/classifiers/
     classifiers=[
@@ -48,6 +48,7 @@ setup(
     python_requires="==2.7, >=3.6",
     install_requires=[
         'setuptools',
+        'senaite.core',
         # -*- Extra requirements: -*-
         'z3c.jbot',
         'plone.api>=1.8.4',

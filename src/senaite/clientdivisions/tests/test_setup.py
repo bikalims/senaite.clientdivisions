@@ -27,6 +27,27 @@ class TestSetup(unittest.TestCase):
         else:
             self.installer = api.portal.get_tool('portal_quickinstaller')
 
+    def test_division_id_format_on_dx_setup(self):
+        from senaite.clientdivisions.setuphandlers import setup_id_formatting
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+        setup = self.portal.setup
+        formats = list(setup.getIDFormatting())
+        divisions = [r for r in formats if r["portal_type"] == "Division"]
+        self.assertEqual([r["form"] for r in divisions], ["DVN{seq:06d}"])
+        divisions[0]["form"] = "CUSTOM{seq:06d}"
+        setup.setIDFormatting(formats)
+        setup_id_formatting(self.portal)
+        self.assertEqual([r["form"] for r in setup.getIDFormatting()
+                          if r["portal_type"] == "Division"],
+                         ["CUSTOM{seq:06d}"])
+
+    def test_client_division_types_and_action(self):
+        client = self.portal.portal_types["Client"]
+        for name in ("Division", "Divisions"):
+            self.assertIn(name, client.allowed_content_types)
+        self.assertEqual([a.id for a in client.listActions()].count("divisions"),
+                         1)
+
     def test_product_installed(self):
         """Test if senaite.clientdivisions is installed."""
         self.assertTrue(self.installer.isProductInstalled(
