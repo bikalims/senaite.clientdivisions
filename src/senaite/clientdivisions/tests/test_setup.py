@@ -78,6 +78,13 @@ class TestUninstall(unittest.TestCase):
         self.installer.uninstallProducts(['senaite.clientdivisions'])
         setRoles(self.portal, TEST_USER_ID, roles_before)
 
+    def test_client_division_configuration_removed(self):
+        client = self.portal.portal_types["Client"]
+        self.assertNotIn("divisions", [a.id for a in client.listActions()])
+        for name in ("Division", "Divisions"):
+            self.assertNotIn(name, client.allowed_content_types)
+        self.assertIn("AnalysisRequest", client.allowed_content_types)
+
     def test_product_uninstalled(self):
         """Test if senaite.clientdivisions is cleanly uninstalled."""
         self.assertFalse(self.installer.isProductInstalled(

@@ -66,7 +66,22 @@ def post_install(context):
 
 def uninstall(context):
     """Uninstall script"""
-    # Do something at the end of the uninstallation of this package.
+    remove_division_from_client(context.aq_parent)
+
+
+def remove_division_from_client(portal):
+    """Undo the Client configuration without deleting division content."""
+    client = portal.portal_types.get("Client")
+    if client is None:
+        return
+    indices = [i for i, action in enumerate(client.listActions())
+               if action.id == "divisions"]
+    if indices:
+        client.deleteActions(selections=indices)
+    allowed = client.allowed_content_types
+    if allowed and any(t in allowed for t in ("Division", "Divisions")):
+        client.allowed_content_types = [
+            t for t in allowed if t not in ("Division", "Divisions")]
 
 
 def setup_catalogs(portal):
