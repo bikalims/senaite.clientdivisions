@@ -1,28 +1,15 @@
 # -*- coding: utf-8 -*-
 
-from bika.lims import api
-from bika.lims.browser.analysisrequest import AnalysisRequestsView
+from bika.lims.browser.client import ClientAnalysisRequestsView as CoreClientView
+from senaite.clientdivisions.interfaces import ISenaiteClientdivisionsLayer
 
 
-class ClientAnalysisRequestsView(AnalysisRequestsView):
+class ClientAnalysisRequestsView(CoreClientView):
 
     def __init__(self, context, request):
         super(ClientAnalysisRequestsView, self).__init__(context, request)
 
-        self.contentFilter["path"] = {
-            "query": api.get_path(context),
-            "level": 0}
-        self.contentFilter["getDivisionUID"] = ""
-
-        self.remove_column("Client")
-        self.remove_column("Division")
-
-    def update(self):
-        super(ClientAnalysisRequestsView, self).update()
-
-        # always redirect to the /analysisrequets view
-        request_path = self.request.PATH_TRANSLATED
-        if (request_path.endswith(self.context.getId())):
-            object_url = api.get_url(self.context)
-            redirect_url = "{}/{}".format(object_url, "analysisrequests")
-            self.request.response.redirect(redirect_url)
+        # The base_view override is registered for all Bika sites.
+        if ISenaiteClientdivisionsLayer.providedBy(request):
+            self.contentFilter["getDivisionUID"] = ""
+            self.remove_column("Division")

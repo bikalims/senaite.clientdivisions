@@ -91,3 +91,34 @@ class TestUninstall(unittest.TestCase):
         self.assertNotIn(
             ISenaiteClientdivisionsLayer,
             utils.registered_layers())
+
+
+class TestClientSampleFilter(unittest.TestCase):
+
+    layer = SENAITE_CLIENTDIVISIONS_INTEGRATION_TESTING
+
+    def test_filter_follows_request_layer(self):
+        from senaite.clientdivisions.browser.overrides.client import (
+            ClientAnalysisRequestsView)
+        from senaite.clientdivisions.interfaces import (
+            ISenaiteClientdivisionsLayer)
+        from zope.interface import alsoProvides
+        from zope.interface import noLongerProvides
+
+        request = self.layer["request"]
+        context = self.layer["portal"].clients
+        original = ISenaiteClientdivisionsLayer.providedBy(request)
+        if not original:
+            alsoProvides(request, ISenaiteClientdivisionsLayer)
+        try:
+            view = ClientAnalysisRequestsView(context, request)
+            self.assertEqual(view.contentFilter["getDivisionUID"], "")
+            noLongerProvides(request, ISenaiteClientdivisionsLayer)
+            view = ClientAnalysisRequestsView(context, request)
+            self.assertNotIn("getDivisionUID", view.contentFilter)
+            self.assertIn("path", view.contentFilter)
+        finally:
+            if original and not ISenaiteClientdivisionsLayer.providedBy(request):
+                alsoProvides(request, ISenaiteClientdivisionsLayer)
+            if not original and ISenaiteClientdivisionsLayer.providedBy(request):
+                noLongerProvides(request, ISenaiteClientdivisionsLayer)
