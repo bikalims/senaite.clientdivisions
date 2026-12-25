@@ -71,6 +71,11 @@ def uninstall(context):
 
 def remove_division_from_client(portal):
     """Undo the Client configuration without deleting division content."""
+    folder = portal.portal_types.get("Divisions")
+    if folder is not None:
+        folder.global_allow = False
+        folder.allowed_content_types = tuple(
+            t for t in folder.allowed_content_types if t != "Division")
     client = portal.portal_types.get("Client")
     if client is None:
         return

@@ -48,6 +48,28 @@ class TestSetup(unittest.TestCase):
         self.assertEqual([a.id for a in client.listActions()].count("divisions"),
                          1)
 
+    def test_divisions_page_requires_addon_layer(self):
+        from bika.lims.interfaces import IClient
+        from senaite.clientdivisions.interfaces import (
+            ISenaiteClientdivisionsLayer)
+        from senaite.core.interfaces import ISenaiteCore
+        from zope.component import getSiteManager
+        from zope.interface import Interface
+
+        lookup = getSiteManager().adapters.lookup
+        self.assertIsNone(lookup((IClient, ISenaiteCore),
+                                 Interface, "divisions"))
+        self.assertIsNotNone(lookup((IClient, ISenaiteClientdivisionsLayer),
+                                    Interface, "divisions"))
+
+    def test_division_creation_allowed_when_installed(self):
+        from OFS.event import ObjectWillBeAddedEvent
+        from senaite.clientdivisions.content.division import Division
+        from zope.event import notify
+
+        notify(ObjectWillBeAddedEvent(Division("division"),
+                                      self.portal.clients, "division"))
+
     def test_product_installed(self):
         """Test if senaite.clientdivisions is installed."""
         self.assertTrue(self.installer.isProductInstalled(
@@ -84,6 +106,21 @@ class TestUninstall(unittest.TestCase):
         for name in ("Division", "Divisions"):
             self.assertNotIn(name, client.allowed_content_types)
         self.assertIn("AnalysisRequest", client.allowed_content_types)
+
+    def test_division_creation_disabled(self):
+        from AccessControl import Unauthorized
+        from senaite.clientdivisions.content.division import Division
+        from senaite.clientdivisions.content.divisions import Divisions
+
+        folder = self.portal.portal_types.get("Divisions")
+        if folder is not None:
+            self.assertFalse(folder.global_allow)
+            self.assertNotIn("Division", folder.allowed_content_types)
+        setRoles(self.portal, TEST_USER_ID, ["Manager"])
+        for obj in (Division("division"), Divisions("divisions")):
+            self.assertRaises(Unauthorized, self.portal._setObject,
+                              obj.getId(), obj)
+            self.assertNotIn(obj.getId(), self.portal.objectIds())
 
     def test_product_uninstalled(self):
         """Test if senaite.clientdivisions is cleanly uninstalled."""

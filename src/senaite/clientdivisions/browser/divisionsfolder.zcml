@@ -8,6 +8,6 @@
       name="divisions"
       class=".divisionsfolder.DivisionsView"
       permission="senaite.core.permissions.ManageBika"
-      layer="senaite.core.interfaces.ISenaiteCore"/>
+      layer="senaite.clientdivisions.interfaces.ISenaiteClientdivisionsLayer"/>
 
 </configure>

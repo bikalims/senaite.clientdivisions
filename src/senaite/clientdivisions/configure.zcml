@@ -15,6 +15,15 @@
   -->
   <!--<includeDependencies package="." />-->
 
+  <subscriber
+      for=".interfaces.IDivision OFS.interfaces.IObjectWillBeAddedEvent"
+      handler=".events.require_installation"
+      />
+  <subscriber
+      for=".interfaces.IDivisions OFS.interfaces.IObjectWillBeAddedEvent"
+      handler=".events.require_installation"
+      />
+
   <include package=".adapters" />
   <include package=".browser" />
   <include package=".catalog" />
